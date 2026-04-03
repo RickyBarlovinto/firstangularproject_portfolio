@@ -1,0 +1,407 @@
+<div class="admin-shell">
+    <header class="admin-topbar">
+        <div>
+            <span class="eyebrow">Private Workspace</span>
+            <h1>Portfolio Admin Panel</h1>
+            <p>Manage your public portfolio content, upload fresh images, and keep every section up to date from one place.</p>
+        </div>
+
+        <div class="topbar-actions">
+            <a class="ghost-btn" routerLink="/portfolio" target="_blank">Preview Site</a>
+            <button type="button" class="ghost-btn" (click)="logout()">Logout</button>
+            <button type="button" class="primary-btn" (click)="savePortfolio()" [disabled]="saving || loading">
+                {{ saving ? 'Saving...' : 'Save All Changes' }}
+            </button>
+        </div>
+    </header>
+
+    @if (loading) {
+        <section class="admin-card loading-card">
+            <p>Loading your admin workspace...</p>
+        </section>
+    } @else {
+        @if (saveMessage) {
+            <p class="feedback success">{{ saveMessage }}</p>
+        }
+
+        @if (uploadMessage) {
+            <p class="feedback success">{{ uploadMessage }}</p>
+        }
+
+        @if (errorMessage) {
+            <p class="feedback error">{{ errorMessage }}</p>
+        }
+
+        <div class="admin-grid">
+            <section class="admin-card">
+                <div class="card-head">
+                    <div>
+                        <span class="eyebrow">Hero</span>
+                        <h2>Landing intro and main media</h2>
+                    </div>
+                    <button type="button" class="icon-btn" (click)="toggleSection('hero')"><i class="pi pi-pencil"></i></button>
+                </div>
+
+                @if (sectionOpen['hero']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.hero.eyebrow" /></label>
+                        <label><span>Name</span><input type="text" [(ngModel)]="portfolio.hero.name" /></label>
+                        <label class="span-2"><span>Title</span><input type="text" [(ngModel)]="portfolio.hero.title" /></label>
+                        <label class="span-2"><span>Tagline</span><textarea rows="3" [(ngModel)]="portfolio.hero.tagline"></textarea></label>
+                        <label class="span-2"><span>Typing Words (one per line)</span><textarea rows="4" [(ngModel)]="heroTypingWordsText"></textarea></label>
+                        <label><span>Availability Text</span><input type="text" [(ngModel)]="portfolio.hero.availabilityText" /></label>
+                        <label><span>Profile Link Label</span><input type="text" [(ngModel)]="portfolio.hero.profileLinkLabel" /></label>
+                        <label class="span-2"><span>Profile Link URL</span><input type="text" [(ngModel)]="portfolio.hero.profileLinkHref" /></label>
+                        <label><span>Top Badge</span><input type="text" [(ngModel)]="portfolio.hero.badgeTop" /></label>
+                        <label><span>Bottom Badge</span><input type="text" [(ngModel)]="portfolio.hero.badgeBottom" /></label>
+                        <div class="media-card span-2">
+                            <img [src]="resolveMedia(portfolio.hero.profileImage)" alt="Profile preview" />
+                            <div>
+                                <span>Profile Image</span>
+                                <input type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadHeroImage($event)" />
+                                @if (uploadingTarget === 'hero image') {
+                                    <small>Uploading image...</small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card">
+                <div class="card-head">
+                    <div><span class="eyebrow">Stats</span><h2>Homepage highlight numbers</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('stats')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addStat()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['stats']) {
+                    <div class="stack-list">
+                        @for (stat of portfolio.stats; track stat.id) {
+                            <div class="inline-card">
+                                <label><span>Value</span><input type="text" [(ngModel)]="stat.value" /></label>
+                                <label><span>Label</span><input type="text" [(ngModel)]="stat.label" /></label>
+                                <button type="button" class="trash-btn" (click)="removeStat(stat.id)"><i class="pi pi-trash"></i></button>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card">
+                <div class="card-head">
+                    <div><span class="eyebrow">Social</span><h2>Sidebar links</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('social')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addSocialLink()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['social']) {
+                    <div class="stack-list">
+                        @for (link of portfolio.socialLinks; track link.id) {
+                            <div class="inline-card triple">
+                                <label><span>Icon Class</span><input type="text" [(ngModel)]="link.icon" /></label>
+                                <label><span>Label</span><input type="text" [(ngModel)]="link.label" /></label>
+                                <label><span>URL</span><input type="text" [(ngModel)]="link.href" /></label>
+                                <button type="button" class="trash-btn" (click)="removeSocialLink(link.id)"><i class="pi pi-trash"></i></button>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">About</span><h2>Biography and journey</h2></div>
+                    <button type="button" class="icon-btn" (click)="toggleSection('about')"><i class="pi pi-pencil"></i></button>
+                </div>
+                @if (sectionOpen['about']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.about.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.about.heading" /></label>
+                        <label class="span-3"><span>Description</span><textarea rows="5" [(ngModel)]="portfolio.about.description"></textarea></label>
+                        <label><span>Journey Title</span><input type="text" [(ngModel)]="portfolio.about.journeyTitle" /></label>
+                        <label class="span-2"><span>Journey Items (one per line)</span><textarea rows="5" [(ngModel)]="aboutJourneyText"></textarea></label>
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card">
+                <div class="card-head">
+                    <div><span class="eyebrow">Experience</span><h2>Career and work highlights</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('experiences')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addExperience()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['experiences']) {
+                    <div class="stack-list">
+                        @for (item of portfolio.experiences; track item.id) {
+                            <div class="item-card">
+                                <div class="item-card-actions">
+                                    <span>#{{ item.id }}</span>
+                                    <button type="button" class="trash-btn" (click)="removeExperience(item.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <label><span>Title</span><input type="text" [(ngModel)]="item.title" /></label>
+                                <label><span>Description</span><textarea rows="4" [(ngModel)]="item.detail"></textarea></label>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card">
+                <div class="card-head">
+                    <div><span class="eyebrow">Hobbies</span><h2>Personal interests</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('hobbies')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addHobby()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['hobbies']) {
+                    <div class="stack-list">
+                        @for (item of portfolio.hobbies; track item.id) {
+                            <div class="inline-card">
+                                <label><span>Title</span><input type="text" [(ngModel)]="item.title" /></label>
+                                <label><span>Icon Class</span><input type="text" [(ngModel)]="item.icon" /></label>
+                                <button type="button" class="trash-btn" (click)="removeHobby(item.id)"><i class="pi pi-trash"></i></button>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Services</span><h2>Offerings and service cards</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('services')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addService()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['services']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.services.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.services.heading" /></label>
+                    </div>
+                    <div class="stack-list">
+                        @for (item of portfolio.services.items; track item.id) {
+                            <div class="item-card">
+                                <div class="item-card-actions">
+                                    <span>#{{ item.id }}</span>
+                                    <button type="button" class="trash-btn" (click)="removeService(item.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <label><span>Title</span><input type="text" [(ngModel)]="item.title" /></label>
+                                <label><span>Description</span><textarea rows="4" [(ngModel)]="item.description"></textarea></label>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Skills</span><h2>Skill cards and levels</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('skills')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addSkill()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['skills']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.skills.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.skills.heading" /></label>
+                    </div>
+                    <div class="stack-list">
+                        @for (item of portfolio.skills.items; track item.id) {
+                            <div class="item-card">
+                                <div class="item-card-actions">
+                                    <span>#{{ item.id }}</span>
+                                    <button type="button" class="trash-btn" (click)="removeSkill(item.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <label><span>Title</span><input type="text" [(ngModel)]="item.title" /></label>
+                                <label><span>Level</span><input type="number" min="1" max="100" [(ngModel)]="item.level" /></label>
+                                <label class="span-2"><span>Description</span><textarea rows="4" [(ngModel)]="item.description"></textarea></label>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Languages</span><h2>Language and tool logos</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('languages')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addLanguage()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['languages']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.languages.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.languages.heading" /></label>
+                    </div>
+                    <div class="stack-list">
+                        @for (item of portfolio.languages.items; track item.id) {
+                            <div class="item-card">
+                                <div class="item-card-actions">
+                                    <span>#{{ item.id }}</span>
+                                    <button type="button" class="trash-btn" (click)="removeLanguage(item.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <div class="media-card">
+                                    <img [src]="resolveMedia(item.logo)" [alt]="item.title || 'Language logo'" />
+                                    <div>
+                                        <span>Upload Logo</span>
+                                        <input type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadLanguageLogo($event, item)" />
+                                    </div>
+                                </div>
+                                <label><span>Title</span><input type="text" [(ngModel)]="item.title" /></label>
+                                <label class="span-2"><span>Description</span><textarea rows="4" [(ngModel)]="item.description"></textarea></label>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Testimonials</span><h2>Social proof and feedback</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('testimonials')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addTestimonial()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['testimonials']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.testimonials.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.testimonials.heading" /></label>
+                    </div>
+                    <div class="stack-list">
+                        @for (item of portfolio.testimonials.items; track item.id) {
+                            <div class="item-card">
+                                <div class="item-card-actions">
+                                    <span>#{{ item.id }}</span>
+                                    <button type="button" class="trash-btn" (click)="removeTestimonial(item.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <label><span>Name</span><input type="text" [(ngModel)]="item.name" /></label>
+                                <label><span>Role</span><input type="text" [(ngModel)]="item.role" /></label>
+                                <label class="span-2"><span>Quote</span><textarea rows="4" [(ngModel)]="item.quote"></textarea></label>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Projects</span><h2>Project cards and GitHub feature</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('projects')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addProject()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['projects']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.projects.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.projects.heading" /></label>
+                    </div>
+                    <div class="feature-box">
+                        <h3>GitHub Highlight</h3>
+                        <div class="editor-grid">
+                            <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.projects.githubHighlight.eyebrow" /></label>
+                            <label class="span-2"><span>Title</span><input type="text" [(ngModel)]="portfolio.projects.githubHighlight.title" /></label>
+                            <label class="span-3"><span>Description</span><textarea rows="4" [(ngModel)]="portfolio.projects.githubHighlight.description"></textarea></label>
+                            <label><span>Button Label</span><input type="text" [(ngModel)]="portfolio.projects.githubHighlight.buttonLabel" /></label>
+                            <label class="span-2"><span>Button URL</span><input type="text" [(ngModel)]="portfolio.projects.githubHighlight.buttonHref" /></label>
+                            <div class="media-card span-3">
+                                <img [src]="resolveMedia(portfolio.projects.githubHighlight.image)" alt="GitHub highlight preview" />
+                                <div>
+                                    <span>Highlight Image</span>
+                                    <input type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadGithubHighlightImage($event)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stack-list">
+                        @for (item of portfolio.projects.items; track item.id) {
+                            <div class="item-card">
+                                <div class="item-card-actions">
+                                    <span>#{{ item.id }}</span>
+                                    <button type="button" class="trash-btn" (click)="removeProject(item.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <div class="media-card">
+                                    <img [src]="resolveMedia(item.image)" [alt]="item.title || 'Project preview'" />
+                                    <div>
+                                        <span>Upload Project Image</span>
+                                        <input type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadProjectImage($event, item)" />
+                                    </div>
+                                </div>
+                                <label><span>Title</span><input type="text" [(ngModel)]="item.title" /></label>
+                                <label><span>Category</span><input type="text" [(ngModel)]="item.category" /></label>
+                                <label class="span-2"><span>GitHub URL</span><input type="text" [(ngModel)]="item.github" /></label>
+                                <label class="span-3"><span>Summary</span><textarea rows="4" [(ngModel)]="item.summary"></textarea></label>
+                                <label class="span-3"><span>Technologies (comma separated)</span><input type="text" [ngModel]="projectTechText(item)" (ngModelChange)="updateProjectTech(item, $event)" /></label>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Contact</span><h2>Contact section and footer</h2></div>
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn" (click)="toggleSection('contact')"><i class="pi pi-pencil"></i></button>
+                        <button type="button" class="mini-btn" (click)="addContactMethod()">Add</button>
+                    </div>
+                </div>
+                @if (sectionOpen['contact']) {
+                    <div class="editor-grid">
+                        <label><span>Eyebrow</span><input type="text" [(ngModel)]="portfolio.contact.eyebrow" /></label>
+                        <label class="span-2"><span>Heading</span><input type="text" [(ngModel)]="portfolio.contact.heading" /></label>
+                        <label class="span-3"><span>Form Success Message</span><input type="text" [(ngModel)]="portfolio.contact.formSuccessMessage" /></label>
+                        <label class="span-3"><span>Footer Text</span><input type="text" [(ngModel)]="portfolio.footer.text" /><small>Preview: {{ footerPreview() }}</small></label>
+                    </div>
+                    <div class="stack-list">
+                        @for (item of portfolio.contact.methods; track item.id) {
+                            <div class="inline-card triple">
+                                <label><span>Label</span><input type="text" [(ngModel)]="item.label" /></label>
+                                <label><span>Value</span><input type="text" [(ngModel)]="item.value" /></label>
+                                <label><span>Href</span><input type="text" [(ngModel)]="item.href" /></label>
+                                <button type="button" class="trash-btn" (click)="removeContactMethod(item.id)"><i class="pi pi-trash"></i></button>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="admin-card span-full">
+                <div class="card-head">
+                    <div><span class="eyebrow">Messages</span><h2>Contact form submissions</h2></div>
+                    <button type="button" class="icon-btn" (click)="toggleSection('messages')"><i class="pi pi-pencil"></i></button>
+                </div>
+                @if (sectionOpen['messages']) {
+                    <div class="stack-list">
+                        @for (message of messages; track message.id) {
+                            <div class="message-card">
+                                <div class="item-card-actions">
+                                    <div>
+                                        <strong>{{ message.name }}</strong>
+                                        <p>{{ message.email }}</p>
+                                    </div>
+                                    <button type="button" class="trash-btn" (click)="deleteMessage(message.id)"><i class="pi pi-trash"></i></button>
+                                </div>
+                                <p>{{ message.message }}</p>
+                                <small>{{ message.created_at }}</small>
+                            </div>
+                        }
+                        @if (messages.length === 0) {
+                            <p class="empty-state">No contact messages yet.</p>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+    }
+</div>

@@ -1,0 +1,333 @@
+<div class="portfolio-shell" [class.light-mode]="!isDarkMode()">
+    @if (loading()) {
+        <div class="loading-screen">
+            <div class="loading-logo">
+                <img src="/portfolio/rb-logo.svg" alt="RB logo" />
+            </div>
+            <p>Loading Ricky's portfolio</p>
+        </div>
+    }
+
+    <div class="particle-field" aria-hidden="true">
+        @for (particle of particles; track particle.id) {
+            <span
+                class="particle"
+                [style.width.px]="particle.size"
+                [style.height.px]="particle.size"
+                [style.left]="particle.left"
+                [style.top]="particle.top"
+                [style.animation-duration]="particle.duration"
+                [style.animation-delay]="particle.delay"
+            ></span>
+        }
+    </div>
+
+    <aside class="social-sidebar">
+        @for (social of portfolio().socialLinks; track social.id) {
+            <a [href]="social.href" target="_blank" rel="noreferrer" [attr.aria-label]="social.label">
+                <i [class]="social.icon"></i>
+            </a>
+        }
+    </aside>
+
+    <header class="portfolio-nav glass-card">
+        <a class="brand" [routerLink]="['/portfolio']" (click)="navigateTo('hero', '/portfolio', $event)">
+            <img src="/portfolio/rb-logo.svg" alt="RB logo" />
+            <span>{{ portfolio().hero.name }}</span>
+        </a>
+
+        <nav>
+            @for (item of navItems; track item.label) {
+                <a
+                    [routerLink]="[item.route]"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: item.route === '/portfolio' }"
+                    (click)="navigateTo(item.section, item.route, $event)"
+                >
+                    {{ item.label }}
+                </a>
+            }
+        </nav>
+
+        <button type="button" class="theme-toggle" (click)="toggleTheme()">
+            <i class="pi" [ngClass]="isDarkMode() ? 'pi-sun' : 'pi-moon'"></i>
+            <span>{{ isDarkMode() ? 'Light' : 'Dark' }}</span>
+        </button>
+    </header>
+
+    <main class="portfolio-main">
+        <section class="hero-section" id="hero">
+            <div class="hero-copy" data-reveal>
+                <span class="eyebrow">{{ portfolio().hero.eyebrow }}</span>
+                <h1>{{ portfolio().hero.name }}</h1>
+                <h2>{{ portfolio().hero.title }}</h2>
+                <p class="tagline">{{ portfolio().hero.tagline }}</p>
+                <div class="typing-chip glass-card">
+                    <span>{{ typingText() }}</span>
+                    <i class="cursor"></i>
+                </div>
+
+                <div class="cta-row">
+                    <a class="primary-btn" [routerLink]="['/portfolio/work']" (click)="navigateTo('projects', '/portfolio/work', $event)">View My Work</a>
+                    <a class="secondary-btn" href="#services" (click)="navigateTo('services', '/portfolio', $event)">My Services</a>
+                </div>
+
+                <div class="stat-row">
+                    @for (stat of portfolio().stats; track stat.id) {
+                        <article class="glass-card stat-card">
+                            <strong>{{ stat.value }}</strong>
+                            <span>{{ stat.label }}</span>
+                        </article>
+                    }
+                </div>
+            </div>
+
+            <div class="hero-visual" data-reveal>
+                <div class="hero-glow"></div>
+                <div class="portrait-card glass-card">
+                    <img [src]="resolveMedia(portfolio().hero.profileImage)" [alt]="'Portrait of ' + portfolio().hero.name" />
+                    <div class="portrait-meta">
+                        <span>{{ portfolio().hero.availabilityText }}</span>
+                        <a [href]="portfolio().hero.profileLinkHref" target="_blank" rel="noreferrer">{{ portfolio().hero.profileLinkLabel }}</a>
+                    </div>
+                </div>
+                <div class="floating-badge badge-top">{{ portfolio().hero.badgeTop }}</div>
+                <div class="floating-badge badge-bottom">{{ portfolio().hero.badgeBottom }}</div>
+            </div>
+        </section>
+
+        <section class="content-section" id="about">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().about.eyebrow }}</span>
+                <h3>{{ portfolio().about.heading }}</h3>
+            </div>
+
+            <div class="about-grid">
+                <article class="glass-card about-copy" data-reveal>
+                    <p>{{ portfolio().about.description }}</p>
+                </article>
+
+                <article class="glass-card timeline-card" data-reveal>
+                    <div class="section-subtitle">
+                        <span>{{ portfolio().about.journeyTitle }}</span>
+                    </div>
+
+                    <div class="timeline">
+                        @for (step of portfolio().about.journey; track step; let index = $index) {
+                            <div class="timeline-item">
+                                <span class="timeline-dot">{{ index + 1 }}</span>
+                                <div><h4>{{ step }}</h4></div>
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+
+            <div class="two-column-grid">
+                <article class="glass-card" data-reveal>
+                    <div class="section-bar">
+                        <div class="section-subtitle"><span>Experience</span></div>
+                    </div>
+
+                    <div class="cardboard-grid">
+                        @for (experience of portfolio().experiences; track experience.id) {
+                            <div class="cardboard-card" data-reveal>
+                                <h4>{{ experience.title }}</h4>
+                                <p>{{ experience.detail }}</p>
+                            </div>
+                        }
+                    </div>
+                </article>
+
+                <article class="glass-card" data-reveal>
+                    <div class="section-bar">
+                        <div class="section-subtitle"><span>Hobbies</span></div>
+                    </div>
+
+                    <div class="cardboard-grid hobby-cardboard-grid">
+                        @for (hobby of portfolio().hobbies; track hobby.id) {
+                            <div class="cardboard-card hobby-box" data-reveal>
+                                <i [class]="hobby.icon"></i>
+                                <span>{{ hobby.title }}</span>
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="content-section" id="services">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().services.eyebrow }}</span>
+                <h3>{{ portfolio().services.heading }}</h3>
+            </div>
+
+            <div class="service-grid">
+                @for (service of portfolio().services.items; track service.id) {
+                    <article class="glass-card service-card" data-reveal>
+                        <div class="service-icon"><i class="pi pi-briefcase"></i></div>
+                        <h4>{{ service.title }}</h4>
+                        <p>{{ service.description }}</p>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="content-section" id="testimonials">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().testimonials.eyebrow }}</span>
+                <h3>{{ portfolio().testimonials.heading }}</h3>
+            </div>
+
+            <div class="testimonial-grid">
+                @for (testimony of portfolio().testimonials.items; track testimony.id) {
+                    <article class="glass-card testimonial-card" data-reveal>
+                        <p>"{{ testimony.quote }}"</p>
+                        <div class="testimonial-meta">
+                            <strong>{{ testimony.name }}</strong>
+                            <span>{{ testimony.role }}</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="content-section" id="skills">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().skills.eyebrow }}</span>
+                <h3>{{ portfolio().skills.heading }}</h3>
+            </div>
+
+            <div class="skills-box-grid">
+                @for (skill of portfolio().skills.items; track skill.id) {
+                    <article class="cardboard-card skill-box" data-reveal>
+                        <div class="skill-header">
+                            <h4>{{ skill.title }}</h4>
+                            <strong>{{ skill.level }}%</strong>
+                        </div>
+                        <p>{{ skill.description }}</p>
+                        <div class="skill-bar">
+                            <span [style.width.%]="skill.level"></span>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="content-section" id="languages">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().languages.eyebrow }}</span>
+                <h3>{{ portfolio().languages.heading }}</h3>
+            </div>
+
+            <div class="language-grid">
+                @for (language of portfolio().languages.items; track language.id) {
+                    <article class="glass-card language-card" data-reveal>
+                        <div class="language-copy">
+                            <h4>{{ language.title }}</h4>
+                            <p>{{ language.description }}</p>
+                        </div>
+                        <div class="language-logo-wrap">
+                            <img class="language-logo-image" [src]="resolveMedia(language.logo)" [alt]="language.title + ' logo'" />
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="content-section" id="projects">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().projects.eyebrow }}</span>
+                <h3>{{ portfolio().projects.heading }}</h3>
+            </div>
+
+            <div class="project-grid">
+                @for (project of portfolio().projects.items; track project.id) {
+                    <article class="glass-card project-card" data-reveal>
+                        <div class="project-preview">
+                            <img [src]="resolveMedia(project.image)" [alt]="project.title" />
+                        </div>
+
+                        <div class="project-body">
+                            <div class="project-topline">
+                                <span>{{ project.category }}</span>
+                                <a [href]="project.github" target="_blank" rel="noreferrer">View GitHub</a>
+                            </div>
+                            <h4>{{ project.title }}</h4>
+                            <p>{{ project.summary }}</p>
+                            <div class="tech-list">
+                                @for (item of project.tech; track item) {
+                                    <span>{{ item }}</span>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <article class="glass-card github-highlight" data-reveal>
+                <div class="github-image">
+                    <img [src]="resolveMedia(portfolio().projects.githubHighlight.image)" alt="GitHub profile preview" />
+                </div>
+                <div class="github-copy">
+                    <span>{{ portfolio().projects.githubHighlight.eyebrow }}</span>
+                    <h4>{{ portfolio().projects.githubHighlight.title }}</h4>
+                    <p>{{ portfolio().projects.githubHighlight.description }}</p>
+                    <a class="primary-btn" [href]="portfolio().projects.githubHighlight.buttonHref" target="_blank" rel="noreferrer">
+                        {{ portfolio().projects.githubHighlight.buttonLabel }}
+                    </a>
+                </div>
+            </article>
+        </section>
+
+        <section class="content-section contact-section" id="contact">
+            <div class="section-heading" data-reveal>
+                <span>{{ portfolio().contact.eyebrow }}</span>
+                <h3>{{ portfolio().contact.heading }}</h3>
+            </div>
+
+            <div class="contact-grid">
+                <article class="glass-card contact-panel" data-reveal>
+                    @for (method of portfolio().contact.methods; track method.id) {
+                        <div class="contact-method">
+                            <span>{{ method.label }}</span>
+                            <a [href]="method.href" target="_blank" rel="noreferrer">{{ method.value }}</a>
+                        </div>
+                    }
+                </article>
+
+                <form class="glass-card contact-form" data-reveal (ngSubmit)="submitContact()">
+                    <label>
+                        <span>Your Name</span>
+                        <input type="text" name="name" [(ngModel)]="contact.name" placeholder="Enter your name" required />
+                    </label>
+                    <label>
+                        <span>Email Address</span>
+                        <input type="email" name="email" [(ngModel)]="contact.email" placeholder="you@example.com" required />
+                    </label>
+                    <label>
+                        <span>Project Details</span>
+                        <textarea
+                            name="message"
+                            [(ngModel)]="contact.message"
+                            rows="5"
+                            placeholder="Tell me about the web, mobile, or design project you want to build."
+                            required
+                        ></textarea>
+                    </label>
+                    <button type="submit" class="primary-btn" [disabled]="submitting()">
+                        {{ submitting() ? 'Sending...' : 'Send Message' }}
+                    </button>
+
+                    @if (submitted()) {
+                        <p class="success-message">{{ submitMessage() }}</p>
+                    }
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="portfolio-footer">
+        <p>{{ footerText() }}</p>
+    </footer>
+</div>

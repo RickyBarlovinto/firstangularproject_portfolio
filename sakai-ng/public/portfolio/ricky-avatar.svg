@@ -1,0 +1,44 @@
+<svg width="720" height="860" viewBox="0 0 720 860" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="860" rx="48" fill="#081122"/>
+  <circle cx="556" cy="126" r="94" fill="url(#paint0_radial)" fill-opacity="0.9"/>
+  <circle cx="124" cy="720" r="126" fill="url(#paint1_radial)" fill-opacity="0.65"/>
+  <rect x="64" y="78" width="592" height="704" rx="38" fill="#FFFFFF" fill-opacity="0.04" stroke="url(#paint2_linear)" stroke-width="2"/>
+  <path d="M360 238C429.036 238 485 294.859 485 365C485 435.141 429.036 492 360 492C290.964 492 235 435.141 235 365C235 294.859 290.964 238 360 238Z" fill="#FFCCAA"/>
+  <path d="M234 370C255.903 328.723 294.978 304 360 304C425.022 304 464.097 328.723 486 370V384C466.236 350.123 423.766 326 360 326C296.234 326 253.764 350.123 234 384V370Z" fill="#0F172A"/>
+  <path d="M270 354C270 295.458 310.458 250 369 250C427.542 250 468 295.458 468 354V395H270V354Z" fill="#111827"/>
+  <path d="M312 506H408C479.797 506 538 564.203 538 636V700H182V636C182 564.203 240.203 506 312 506Z" fill="url(#paint3_linear)"/>
+  <path d="M360 470C402.525 470 437 438.66 437 400V376H283V400C283 438.66 317.475 470 360 470Z" fill="#F1B48E"/>
+  <path d="M306 398C320.359 409.789 337.815 416 360 416C382.185 416 399.641 409.789 414 398" stroke="#B96B4B" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="323" cy="365" r="12" fill="#0F172A"/>
+  <circle cx="397" cy="365" r="12" fill="#0F172A"/>
+  <path d="M324 332C334.379 324.706 347.046 321.294 362 321C376.954 321.294 389.621 324.706 400 332" stroke="#0F172A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M323 231C334.333 202.333 355 188 385 188C446 188 494 228.667 494 326V340C486 300 473 273.333 455 260C432.333 243.333 405.667 235 375 235C355.667 235 338.333 233.667 323 231Z" fill="url(#paint4_linear)"/>
+  <path d="M229 352C229 294.174 286.623 214 367 214C447.377 214 491 294.174 491 352V356C470.667 318 428.667 280 367 280C305.333 280 258.667 318 229 356V352Z" fill="#1F2937"/>
+  <rect x="224" y="570" width="272" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.24"/>
+  <rect x="224" y="612" width="196" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.14"/>
+  <rect x="224" y="646" width="226" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.14"/>
+  <text x="224" y="548" fill="#E5EEFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700">Ricky Barlovinto</text>
+  <text x="224" y="732" fill="#90A6D8" font-family="Segoe UI, Arial, sans-serif" font-size="22">Web and App Designer</text>
+  <defs>
+    <radialGradient id="paint0_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(556 126) rotate(90) scale(94)">
+      <stop stop-color="#61A5FF"/>
+      <stop offset="1" stop-color="#61A5FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="paint1_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(124 720) rotate(90) scale(126)">
+      <stop stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint2_linear" x1="86" y1="96" x2="610" y2="742" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#61A5FF"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="paint3_linear" x1="182" y1="506" x2="538" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="paint4_linear" x1="323" y1="188" x2="494" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#374151"/>
+    </linearGradient>
+  </defs>
+</svg>
